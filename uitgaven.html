@@ -73,8 +73,7 @@ footer{color:var(--mute);font-size:14px}
 </div></header>
 <nav class=jump><a href="index.html">Ons huis</a><a href="vergelijking.html">Vergelijking</a><a href="uitgaven.html" aria-current=page>Uitgaven</a></nav>
 <section class="house band">
- <div class=facts id=kpi></div>
- <h3>Per persoon</h3>
+ <h3>Totaal overzicht kosten</h3>
  <p class=small>Kost: jouw deel van alle kosten. Betaald: wat je zelf betaalde of nog zal betalen. Saldo: positief krijgt geld terug, negatief moet nog betalen.</p>
  <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Kost</th><th class=n>Betaald</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
  <h3>Wie betaalt aan wie</h3>
@@ -126,7 +125,7 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
  rows.forEach(r=>{voor[r.k]+=r.a;for(const k in r.wt)kost[k]+=r.a*r.wt[k]});
  const bal=PART.map(p=>({n:p.n,kost:kost[p.k],voor:voor[p.k],b:voor[p.k]-kost[p.k]}));
  const tot=rows.reduce((s,r)=>s+r.a,0), op=rows.filter(r=>r.st==='open').reduce((s,r)=>s+r.a,0);
- document.getElementById('kpi').innerHTML=`<div class=t><b>Totale kosten</b><span>${eur(tot)}</span></div><div><b>Nog niet betaald</b><span>${eur(op)}</span></div>`;
+ 
  document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n><b>${eur(r2(b.kost))}</b></td><td class=n>${eur(r2(b.voor))}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(r2(b.b))}</b></td></tr>`).join('')+`<tr class=tot><td>Totaal</td><td class=n>${eur(tot)}</td><td class=n>${eur(tot)}</td><td></td></tr>`;
  const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
  const tr=[];let i=0,j=0;while(i<deb.length&&j<cred.length){const x=Math.min(deb[i].v,cred[j].v);if(x>0.005)tr.push([deb[i].n,cred[j].n,x]);deb[i].v-=x;cred[j].v-=x;if(deb[i].v<0.005)i++;if(cred[j].v<0.005)j++;}
