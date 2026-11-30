@@ -82,12 +82,14 @@ footer{color:var(--mute);font-size:14px}
  <h3>Alle uitgaven</h3>
  <div class=scroll><table class=stack id=list><thead><tr><th>Datum</th><th>Omschrijving</th><th>Betaald door</th><th>Verdeling</th><th class=n>Bedrag</th><th>Rekening</th></tr></thead><tbody></tbody></table></div>
  <h3>Hoe verdelen we?</h3>
- <ul>
-  <li><b>Standaard</b> zoals het huis: elke volwassene 1 deel, elk kind een derde deel, de baby gratis. Jeroen, Kelly, Nora en Odiel: 2 2/3 deel. Kjell, Eveline, Lowie en baby: 2 1/3 deel. Roos, Patrick en Tine: elk 1 deel.</li>
-  <li><b>Volwassenen</b>: alleen de 7 volwassenen, elk een gelijk deel (bijvoorbeeld voor drank).</li>
-  <li><b>Op naam</b>: alleen de genoemde personen delen, met dezelfde gewichten (volwassene 1, kind een derde).</li>
-  <li>Wat Jeroen of Kelly betaalt, telt voor hun gezin. Hetzelfde voor Kjell en Eveline.</li>
- </ul>
+ <p class=small>Bij elke uitgave staat welke verdeling gebruikt wordt.</p>
+ <table class="stack rooms"><thead><tr><th>Verdeling</th><th>Wie betaalt mee</th><th>Hoe</th></tr></thead><tbody>
+  <tr><td><b>Standaard</b></td><td>Iedereen</td><td>Zoals het huis: 8 delen. Elke volwassene 1 deel (7 delen), de 3 kinderen samen 1 deel (elk een derde), de baby gratis.</td></tr>
+  <tr><td><b>Volwassenen</b></td><td>Jeroen, Kelly, Roos, Patrick, Kjell, Eveline en Tine</td><td>Gelijk verdeeld over de 7 volwassenen.</td></tr>
+  <tr><td><b>Kinderen</b></td><td>Nora, Odiel en Lowie</td><td>Gelijk verdeeld over de 3 kinderen.</td></tr>
+  <tr><td><b>Op naam</b></td><td>De personen die vernoemd worden</td><td>Gelijk verdeeld over die personen.</td></tr>
+ </tbody></table>
+ <p class=note>Wat Jeroen of Kelly betaalt of verschuldigd is, telt voor hun gezin (met Nora en Odiel). Hetzelfde voor Kjell en Eveline (met Lowie).</p>
  <h3>Hoe komt een uitgave hier?</h3>
  <p>Geef aan Jeroen door wie betaalde, het bedrag, hoe het verdeeld moet worden en stuur een foto van de rekening. De lijst en de verdeling worden daarna bijgewerkt.</p>
  <p class=warn><b>Let op:</b> de site en de foto's van de rekeningen zijn openbaar. Zorg dat er geen volledig kaartnummer of andere gevoelige gegevens op staan.</p>
@@ -98,14 +100,15 @@ footer{color:var(--mute);font-size:14px}
 const PART=[{k:'jk',n:'Jeroen, Kelly, Nora en Odiel',d:8/3},{k:'r',n:'Roos',d:1},{k:'p',n:'Patrick',d:1},{k:'ke',n:'Kjell, Eveline, Lowie en baby',d:7/3},{k:'t',n:'Tine',d:1}];
 const WHO={jeroen:'jk',kelly:'jk',roos:'r',patrick:'p',kjell:'ke',eveline:'ke',tine:'t'};
 const PERS={jeroen:['jk',1],kelly:['jk',1],nora:['jk',1/3],odiel:['jk',1/3],roos:['r',1],patrick:['p',1],kjell:['ke',1],eveline:['ke',1],lowie:['ke',1/3],tine:['t',1]};
-const ADULTS=['jeroen','kelly','roos','patrick','kjell','eveline','tine'];
+const ADULTS=['jeroen','kelly','roos','patrick','kjell','eveline','tine'], KIDS=['nora','odiel','lowie'];
 function weights(v){
- v=(v||'').trim().toLowerCase(); let names;
- if(!v||v==='standaard'||v==='iedereen') names=Object.keys(PERS);
+ v=(v||'').trim().toLowerCase(); let names, eq=true;
+ if(!v||v==='standaard'||v==='iedereen'){ names=Object.keys(PERS); eq=false; }
  else if(v==='volwassenen') names=ADULTS;
+ else if(v==='kinderen') names=KIDS;
  else names=v.split('+').map(x=>x.trim()).filter(Boolean);
  const w={}; let tot=0;
- for(const n of names){ if(!PERS[n]) return null; const [k,f]=PERS[n]; w[k]=(w[k]||0)+f; tot+=f; }
+ for(const n of names){ if(!PERS[n]) return null; const k=PERS[n][0], f=eq?1:PERS[n][1]; w[k]=(w[k]||0)+f; tot+=f; }
  if(!tot) return null; for(const k in w) w[k]/=tot; return w;
 }
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
