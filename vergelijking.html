@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang=nl><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Weekend Debruyne 2027</title>
+<link rel=preconnect href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel=stylesheet>
+<style>
+/* VOICE: rustig, praktisch, voor de familiegroep
+   IDEA: een vakantiefolder van een gîte-verhuurder, per huis een fiche
+   PICTURE: echte foto's van elk huis in een strook bovenaan elke fiche
+   COLOUR and TYPE: bosgroen, papierwit, zwembadblauw als accent; Fraunces + Inter
+   LAYOUT: vergelijkingstabel bovenaan, dan een fiche per huis */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#10201a);--card:light-dark(#ffffff,#172b23);--ink:light-dark(#14261f,#e9efe9);--mute:light-dark(#55655d,#a6b6ad);--line:light-dark(#dfe3dc,#2a4036);--green:light-dark(#1e4d3a,#9fd3b4);--blue:light-dark(#0b7fa8,#6fd0f0);--warn:light-dark(#fff3e0,#3a2c14);--warnink:light-dark(#7a4b00,#ffd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.top{background:var(--green);color:light-dark(#f7f6f1,#10201a)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px;margin:28px 0 8px}
+h4{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.lead{max-width:68ch;font-size:17px;margin:12px 0 0;opacity:.92}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.who span{background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.18));padding:6px 12px;border-radius:999px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.sum{background:var(--card);border-radius:14px;padding:6px 10px;border:1px solid var(--line)}
+.sum a{color:var(--green);font-weight:600}
+.scroll{overflow-x:auto}
+nav.jump{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.jump a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+@media(min-width:900px){nav.jump{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.house{max-width:1100px;margin:0 auto}
+.house+.house{border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;margin-bottom:8px}
+.sub{color:var(--mute);margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--green);color:light-dark(#fff,#10201a);text-decoration:none;font-weight:600}
+.btn:focus-visible,nav.jump a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.photos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;margin:20px 0;border-radius:14px;overflow:hidden;aspect-ratio:16/8}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos img:first-child{grid-row:1/3}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.facts .t{border-color:var(--blue);border-width:2px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.facts span{font-size:17px;font-weight:600}
+.pool{margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--blue);background:var(--card);border-radius:0 10px 10px 0}
+.small{color:var(--mute);margin:0 0 6px}
+.rooms td:last-child{font-weight:600}
+.costs{display:grid;grid-template-columns:minmax(0,1fr);max-width:760px;gap:16px}
+.costs>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cost td{padding:6px 4px}
+.cost tr.tot td{font-weight:600;border-bottom:0;border-top:2px solid var(--ink)}
+.note{color:var(--mute);font-size:14px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.warn{background:var(--warn);color:var(--warnink);padding:10px 14px;border-radius:10px}
+.why{margin:16px 0;padding:12px 14px;border-radius:10px;background:light-dark(#e6f1ea,#1f3a2e)}
+.anim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.anim>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}@media(max-width:700px){.anim{grid-template-columns:minmax(0,1fr)}}
+.argl>div{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.argl .num{flex:none;margin:0}.argl p{margin:4px 0 0}.argl a{color:var(--green)}.crit li{margin:6px 0}
+.yilou{background:var(--warn);color:var(--warnink);padding:10px 14px;border-radius:10px;margin:10px 0 0;font-size:15px}
+.src{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:700px){.costs{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;aspect-ratio:auto}.photos img:first-child{grid-column:1/3;grid-row:auto;aspect-ratio:16/10}.photos img{aspect-ratio:4/3}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none}.tile img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.tile span{display:block;padding:12px 14px;font-size:15px}.tile:hover b,.tile:focus-visible b{text-decoration:underline}nav.jump a[aria-current=page]{background:var(--green);color:light-dark(#fff,#10201a);border-color:var(--green)}nav.jump{position:sticky;top:0;z-index:5}.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 24px}.pn a{color:var(--green);font-weight:600;min-height:44px;display:inline-flex;align-items:center}</style></head><body><header class="top band"><div class=wrap>
+ <h1>Weekend Debruyne 2027: 6 huizen met zwembad die nog vrij zijn</h1>
+ <p class=lead>Vrijdag 2 juli tot zondag 4 juli 2027, 2 nachten. Maandag moeten de kinderen op kamp. Alle huizen hieronder waren op 24/11/2026 nog vrij op die data. Prijzen voor 11 personen, bijgewerkt op 27/11/2026. In- en uitchecktijden gecontroleerd op de websites op 25/11/2026. De huizen staan in volgorde van voorkeur: samen zijn onder één dak weegt het zwaarst, daarna een veilig zwembad, budget en afstand.</p>
+ <div class=who><span>7 volwassenen</span><span>3 kinderen (7, 4 en 4 jaar)</span><span>1 baby bij Kjell en Eveline</span><span>Budget: max. €1.800</span></div>
+</div></header>
+<nav class=jump><a href="index.html">Ons huis</a><a href="vergelijking.html" aria-current=page>Vergelijking</a><a href="maredsous-buiten.html">1. Maredsous (omheind buitenzwembad)</a><a href="le-bercail.html">2. Le Bercail (Somme-Leuze)</a><a href="maredsous-binnen.html">3. Maredsous (binnenzwembad)</a><a href="paliseul.html">4. Paliseul</a><a href="gesves.html">5. Gesves (luxevilla)</a><a href="hastiere.html">6. Hastière (Dinant)</a></nav><section class=band><div class=wrap>
+ <h2>Overzicht</h2>
+ <p class=small>Totaalprijs voor 2 nachten, inclusief verplichte kosten, zonder waarborg. Le Bercail rekent de energie apart aan. Verdeling: elke volwassene betaalt 1 deel, de 3 kinderen samen 1 deel (elk een derde), de baby niets. Samen 8 delen.</p>
+ <div class="sum scroll"><table><thead><tr><th class=n>#</th><th>Huis</th><th class=n>2 nachten</th><th class=n>Per volw.</th><th class=n>Waarborg</th><th class=n>Vanaf Ardooie</th><th class=n>Uitchecken</th><th>Kids samen</th></tr></thead><tbody><tr><td class=n>1</td><td><a href="maredsous-buiten.html">Maredsous (omheind buitenzwembad)</a></td><td class=n>€2.131</td><td class=n>€266,38</td><td class=n>€500</td><td class=n>185 km · 2u15</td><td class=n><b>zo voor 20u</b></td><td>Ja</td></tr><tr><td class=n>2</td><td><a href="le-bercail.html">Le Bercail (Somme-Leuze)</a></td><td class=n>€1.792</td><td class=n>€224</td><td class=n>€1.000</td><td class=n>220 km · 2u30</td><td class=n><b>zo voor 10u</b></td><td>Ja</td></tr><tr><td class=n>3</td><td><a href="maredsous-binnen.html">Maredsous (binnenzwembad)</a></td><td class=n>€1.782</td><td class=n>€222,75</td><td class=n>€1.000</td><td class=n>182 km · 2u10</td><td class=n><b>zo voor 17u</b></td><td>Ja</td></tr><tr><td class=n>4</td><td><a href="paliseul.html">Paliseul</a></td><td class=n>€2.268</td><td class=n>€283,50</td><td class=n>€800</td><td class=n>246 km · 2u45</td><td class=n><b>zo voor 20u</b></td><td>Ja</td></tr><tr><td class=n>5</td><td><a href="gesves.html">Gesves (luxevilla)</a></td><td class=n>€1.822</td><td class=n>€227,75</td><td class=n>€750</td><td class=n>197 km · 2u20</td><td class=n><b>zo voor 20u</b></td><td>Nee</td></tr><tr><td class=n>6</td><td><a href="hastiere.html">Hastière (Dinant)</a></td><td class=n>€1.858</td><td class=n>€232,25</td><td class=n>€500</td><td class=n>197 km · 2u20</td><td class=n><b>zo voor 20u</b></td><td>Ja</td></tr></tbody></table></div>
+</div></section>
+<section class=band id=waarom><div class=wrap><h2>Waarom deze volgorde</h2><h3>Waar we op letten</h3><ol class=crit><li><b>Samen zijn.</b> Iedereen onder één dak, met een grote leefruimte. Dat weegt het zwaarst.</li><li><b>Veilig zwembad.</b> Een zwembad is een must. Met kinderen van 3 tot 7 en een baby liefst omheind of afsluitbaar.</li><li><b>Kinderen samen.</b> De 3 kinderen samen in één kamer, de koppels en Tine elk een eigen kamer, de baby bij Kjell en Eveline.</li><li><b>Budget.</b> Richtprijs max. €1.800 voor het huis. Het wordt 2 nachten, want maandag moeten de kinderen op kamp.</li><li><b>Afstand en vertrekuur.</b> Niet te ver van Ardooie, en op zondag liefst niet te vroeg weg.</li></ol><h3>Per huis</h3><div class=argl><div><span class=num>1</span><div><b><a href="maredsous-buiten.html">Maredsous (omheind buitenzwembad)</a></b> <span class=note>Onze keuze</span><p>Het enige huis dat samen zijn en een veilig zwembad combineert: alles in één huis en op één verdieping, omheind zwembad met rolluik, de kinderen samen, en veel te doen (trampoline, ballenbad, jacuzzi). Op zondag tot 20u. Het kost €349 meer dan Maredsous met binnenzwembad, €44 extra per volwassene.</p></div></div><div><span class=num>2</span><div><b><a href="le-bercail.html">Le Bercail (Somme-Leuze)</a></b> <span class=note>Tweede keuze</span><p>Iedereen onder één dak met een kamer over, kinderen samen en een prijs rond het budget. Het zwembad ligt open in de tuin: dat vraagt de afspraak dat er altijd een volwassene bij het water is. Verder 2 badkamers, score 7,5, energie apart en op zondag al voor 10u weg.</p></div></div><div><span class=num>3</span><div><b><a href="maredsous-binnen.html">Maredsous (binnenzwembad)</a></b> <span class=note>Derde keuze</span><p>Het zwembad gaat op slot, het huis blijft onder het budget, ligt het dichtst bij en scoort 9,5. Maar de kamers liggen over drie gebouwen verspreid, en dat botst met samen zijn.</p></div></div><div><span class=num>4</span><div><b><a href="paliseul.html">Paliseul</a></b> <span class=note>Vierde keuze</span><p>Indeling en overdekt zwembad met rolluik zijn in orde, maar het is het duurste huis en het verst rijden.</p></div></div><div><span class=num>5</span><div><b><a href="gesves.html">Gesves (luxevilla)</a></b> <span class=note>Vijfde keuze</span><p>Mooi huis met jacuzzi en sauna, maar de kinderen kunnen niet samen slapen en een gezin slaapt in het bijgebouw. De tuin is maar deels omheind.</p></div></div><div><span class=num>6</span><div><b><a href="hastiere.html">Hastière (Dinant)</a></b> <span class=note>Zesde keuze</span><p>De prijs zit rond het budget, maar het zwembad is 2 m diep, de tuin is open en de rivier ligt op 50 m. Met peuters raden we het af.</p></div></div></div><h3>Afgevallen</h3><ul><li>Le Manoir des Sarts (Couvin): vrij en goedkoop (€1.522), maar het zwembad wordt gedeeld met een andere gîte en heeft geen hek of slot.</li><li>Serenitude (Durbuy): geen enkel weekend meer vrij in de zomer van 2027.</li><li>Villa in Dourlers (Frankrijk): volgeboekt.</li><li>La Grange (Arras): volgeboekt en geen zwembad, enkel een hottub.</li><li>Han-sur-Lesse: zwembad enkel op vaste uren open.</li><li>Anhée: open tuin aan de rivier.</li><li>Francorchamps: zwembad niet verwarmd.</li><li>Huizen met minder dan 5 slaapkamers.</li></ul></div></section><section class=band><div class=wrap><h2>De huizen</h2><div class=tiles><a class=tile href="maredsous-buiten.html"><img src="img/mar2-1.jpg" alt=""><span><b>1. Maredsous (omheind buitenzwembad)</b><br>€2.131 voor 2 nachten · 185 km<br>Uitchecken zo voor 20u</span></a><a class=tile href="le-bercail.html"><img src="img/bercail-1.jpg" alt=""><span><b>2. Le Bercail (Somme-Leuze)</b><br>€1.792 voor 2 nachten · 220 km<br>Uitchecken zo voor 10u</span></a><a class=tile href="maredsous-binnen.html"><img src="img/mar1-1.jpg" alt=""><span><b>3. Maredsous (binnenzwembad)</b><br>€1.782 voor 2 nachten · 182 km<br>Uitchecken zo voor 17u</span></a><a class=tile href="paliseul.html"><img src="img/pal-1.jpg" alt=""><span><b>4. Paliseul</b><br>€2.268 voor 2 nachten · 246 km<br>Uitchecken zo voor 20u</span></a><a class=tile href="gesves.html"><img src="img/gesves-1.jpg" alt=""><span><b>5. Gesves (luxevilla)</b><br>€1.822 voor 2 nachten · 197 km<br>Uitchecken zo voor 20u</span></a><a class=tile href="hastiere.html"><img src="img/hast-1.jpg" alt=""><span><b>6. Hastière (Dinant)</b><br>€1.858 voor 2 nachten · 197 km<br>Uitchecken zo voor 20u</span></a></div></div></section><footer class=band><div class=wrap>
+ <p>Afstand en reistijd: routeplanner (OpenStreetMap), zonder file. Uitstappen in de buurt: Ardennes-Etape en Booking.com. Foto's en gegevens: Ardennes-Etape en Booking.com. Prijzen en beschikbaarheid kunnen intussen veranderd zijn: kijk ze na op de website voor je boekt.</p>
+</div></footer>
+</body></html>
