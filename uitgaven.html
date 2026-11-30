@@ -137,7 +137,4 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
  document.querySelector('#list tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.o)}${r.f?` · <a href="bonnetjes/${encodeURIComponent(r.f)}">foto</a>`:''}</td><td>${esc(r.w)}</td><td>${esc(r.v)}</td><td class=n>${eur(r.a)}</td><td><span class="st ${r.st==='open'?'open':'ok'}">${r.st==='open'?'nog te betalen':'betaald'}</span></td></tr>`).join(''):'<tr><td colspan=6 class=small>Nog geen kosten ingevoerd.</td></tr>';
  if(bad.length)document.getElementById('err').textContent='Niet gelezen (regel '+bad.join(', ')+'): controleer de naam, het bedrag, de verdeling en de status.';
 }).catch(e=>{document.getElementById('err').textContent='Uitgaven konden niet geladen worden: '+e.message});
-}</script><footer class=band><div class=wrap>
- <p>Afstand en reistijd: routeplanner (OpenStreetMap), zonder file. Uitstappen in de buurt: Ardennes-Etape en Booking.com. Foto's en gegevens: Ardennes-Etape en Booking.com. Prijzen en beschikbaarheid kunnen intussen veranderd zijn: kijk ze na op de website voor je boekt.</p>
-</div></footer>
-</body></html>
+}</script></body></html>
