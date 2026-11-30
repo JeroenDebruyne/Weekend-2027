@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang=nl><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Uitgaven · Weekend 2027</title>
+<link rel=preconnect href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel=stylesheet>
+<style>
+/* VOICE: rustig, praktisch, voor de familiegroep
+   IDEA: een vakantiefolder van een gîte-verhuurder, per huis een fiche
+   PICTURE: echte foto's van elk huis in een strook bovenaan elke fiche
+   COLOUR and TYPE: bosgroen, papierwit, zwembadblauw als accent; Fraunces + Inter
+   LAYOUT: vergelijkingstabel bovenaan, dan een fiche per huis */
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f1,#10201a);--card:light-dark(#ffffff,#172b23);--ink:light-dark(#14261f,#e9efe9);--mute:light-dark(#55655d,#a6b6ad);--line:light-dark(#dfe3dc,#2a4036);--green:light-dark(#1e4d3a,#9fd3b4);--blue:light-dark(#0b7fa8,#6fd0f0);--warn:light-dark(#fff3e0,#3a2c14);--warnink:light-dark(#7a4b00,#ffd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.top{background:var(--green);color:light-dark(#f7f6f1,#10201a)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px;margin:28px 0 8px}
+h4{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+.lead{max-width:68ch;font-size:17px;margin:12px 0 0;opacity:.92}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.who span{background:light-dark(rgba(255,255,255,.14),rgba(0,0,0,.18));padding:6px 12px;border-radius:999px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.sum{background:var(--card);border-radius:14px;padding:6px 10px;border:1px solid var(--line)}
+.sum a{color:var(--green);font-weight:600}
+.scroll{overflow-x:auto}
+nav.jump{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.jump a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+@media(min-width:900px){nav.jump{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.house{max-width:1100px;margin:0 auto}
+.house+.house{border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;margin-bottom:8px}
+.sub{color:var(--mute);margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--green);color:light-dark(#fff,#10201a);text-decoration:none;font-weight:600}
+.btn:focus-visible,nav.jump a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.photos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;margin:20px 0;border-radius:14px;overflow:hidden;aspect-ratio:16/8}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos img:first-child{grid-row:1/3}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.facts .t{border-color:var(--blue);border-width:2px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.facts span{font-size:17px;font-weight:600}
+.pool{margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--blue);background:var(--card);border-radius:0 10px 10px 0}
+.small{color:var(--mute);margin:0 0 6px}
+.rooms td:last-child{font-weight:600}
+.costs{display:grid;grid-template-columns:minmax(0,1fr);max-width:760px;gap:16px}
+.costs>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cost td{padding:6px 4px}
+.cost tr.tot td{font-weight:600;border-bottom:0;border-top:2px solid var(--ink)}
+.note{color:var(--mute);font-size:14px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.warn{background:var(--warn);color:var(--warnink);padding:10px 14px;border-radius:10px}
+.why{margin:16px 0;padding:12px 14px;border-radius:10px;background:light-dark(#e6f1ea,#1f3a2e)}
+.anim{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.anim>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}@media(max-width:700px){.anim{grid-template-columns:minmax(0,1fr)}}
+.argl>div{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.argl .num{flex:none;margin:0}.argl p{margin:4px 0 0}.argl a{color:var(--green)}.crit li{margin:6px 0}
+.yilou{background:var(--warn);color:var(--warnink);padding:10px 14px;border-radius:10px;margin:10px 0 0;font-size:15px}
+.src{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:700px){.costs{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;aspect-ratio:auto}.photos img:first-child{grid-column:1/3;grid-row:auto;aspect-ratio:16/10}.photos img{aspect-ratio:4/3}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none}.tile img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.tile span{display:block;padding:12px 14px;font-size:15px}.tile:hover b,.tile:focus-visible b{text-decoration:underline}nav.jump a[aria-current=page]{background:var(--green);color:light-dark(#fff,#10201a);border-color:var(--green)}nav.jump{position:sticky;top:0;z-index:5}.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 24px}.pn a{color:var(--green);font-weight:600;min-height:44px;display:inline-flex;align-items:center}</style></head><body><header class="top band"><div class=wrap>
+ <h1>Uitgaven tijdens het weekend</h1>
+ <p class=lead>Boodschappen, drank, uitstappen en andere kosten die iemand voorschiet. De site rekent uit wie wat betaald heeft, wie wat moet betalen en wie aan wie moet overschrijven.</p>
+</div></header>
+<nav class=jump><a href="index.html">Ons huis</a><a href="vergelijking.html">Vergelijking</a><a href="uitgaven.html" aria-current=page>Uitgaven</a></nav>
+<section class="house band">
+ <div class=facts id=kpi></div>
+ <h3>Saldo per persoon</h3>
+ <p class=small>Positief: krijgt geld terug. Negatief: moet nog betalen.</p>
+ <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Betaald</th><th class=n>Deel</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
+ <h3>Wie betaalt aan wie</h3>
+ <div id=settle></div>
+ <h3>Alle uitgaven</h3>
+ <div class=scroll><table class=stack id=list><thead><tr><th>Datum</th><th>Omschrijving</th><th>Betaald door</th><th class=n>Bedrag</th><th>Rekening</th></tr></thead><tbody></tbody></table></div>
+ <h3>Hoe verdelen we?</h3>
+ <ul>
+  <li>Zoals het huis: elke volwassene 1 deel, de 3 kinderen samen 1 deel (elk een derde), de baby gratis. Samen 8 delen.</li>
+  <li>Jeroen, Kelly, Nora en Odiel: 2 2/3 deel. Kjell, Eveline, Lowie en baby: 2 1/3 deel. Roos, Patrick en Tine: elk 1 deel.</li>
+  <li>Wat Jeroen of Kelly betaalt, telt voor hun gezin. Hetzelfde voor Kjell en Eveline.</li>
+ </ul>
+ <h3>Een uitgave toevoegen (vanop je iPhone)</h3>
+ <ol class=crit>
+  <li><b>Foto van de rekening.</b> Open in Safari de map <a href="https://github.com/JeroenDebruyne/Weekend-2027/upload/main/bonnetjes">bonnetjes op GitHub</a>, kies "choose your files", selecteer de foto en tik op "Commit changes". Onthoud de bestandsnaam, bijvoorbeeld <code>IMG_4521.jpeg</code>.</li>
+  <li><b>De uitgave.</b> Open <a href="https://github.com/JeroenDebruyne/Weekend-2027/edit/main/uitgaven.csv">uitgaven.csv</a> en voeg onderaan een regel toe: <code>datum;omschrijving;betaald door;bedrag;foto</code>. Voorbeeld: <code>03/07/2027;Colruyt boodschappen;Kelly;84,50;IMG_4521.jpeg</code></li>
+  <li>Tik op "Commit changes". Na 1 tot 2 minuten staat de uitgave op deze pagina, met een link naar de foto.</li>
+ </ol>
+ <p class=warn><b>Let op:</b> de site en de foto's zijn openbaar. Maak de foto enkel van de rekening en zorg dat er geen volledig kaartnummer of andere gevoelige gegevens op staan.</p>
+ <p class=note>Namen bij "betaald door": Jeroen, Kelly, Roos, Patrick, Kjell, Eveline of Tine. Bedrag met komma of punt.</p>
+ <p class=note id=err></p>
+</section>
+<style>code{overflow-wrap:anywhere;white-space:normal}</style>
+<script>{
+const PART=[{k:'jk',n:'Jeroen, Kelly, Nora en Odiel',d:8/3},{k:'r',n:'Roos',d:1},{k:'p',n:'Patrick',d:1},{k:'ke',n:'Kjell, Eveline, Lowie en baby',d:7/3},{k:'t',n:'Tine',d:1}];
+const WHO={jeroen:'jk',kelly:'jk',roos:'r',patrick:'p',kjell:'ke',eveline:'ke',tine:'t'};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>(v<0?'− ':'')+'€'+Math.abs(v).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nameOf=k=>PART.find(p=>p.k===k).n;
+fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand niet gevonden');return r.text()}).then(txt=>{
+ const rows=[],bad=[];
+ txt.split(/\r?\n/).forEach((line,i)=>{
+  if(!line.trim()||i===0&&/datum/i.test(line))return;
+  const c=line.split(';').map(x=>x.trim());
+  if(c.length<4){bad.push(i+1);return}
+  const who=WHO[c[2].toLowerCase()]; const amt=parseFloat(c[3].replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+  if(!who||!isFinite(amt)){bad.push(i+1);return}
+  rows.push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,'')});
+ });
+ const tot=rows.reduce((s,r)=>s+r.a,0);
+ const paid={};PART.forEach(p=>paid[p.k]=0);rows.forEach(r=>paid[r.k]+=r.a);
+ const bal=PART.map(p=>({k:p.k,n:p.n,paid:paid[p.k],share:tot*p.d/8,b:paid[p.k]-tot*p.d/8}));
+ document.getElementById('kpi').innerHTML=`<div class=t><b>Totaal uitgaven</b><span>${eur(tot)}</span></div><div><b>Aantal uitgaven</b><span>${rows.length}</span></div><div><b>Per volwassene</b><span>${eur(tot/8)}</span></div><div><b>Per kind</b><span>${eur(tot/24)}</span></div>`;
+ document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n>${eur(b.paid)}</td><td class=n>${eur(b.share)}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(Math.round(b.b*100)/100)}</b></td></tr>`).join('');
+ const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
+ const tr=[];let i=0,j=0;while(i<deb.length&&j<cred.length){const x=Math.min(deb[i].v,cred[j].v);if(x>0.005)tr.push([deb[i].n,cred[j].n,x]);deb[i].v-=x;cred[j].v-=x;if(deb[i].v<0.005)i++;if(cred[j].v<0.005)j++;}
+ document.getElementById('settle').innerHTML=tr.length?'<ul>'+tr.map(t=>`<li><b>${esc(t[0])}</b> betaalt <b>${eur(Math.round(t[2]*100)/100)}</b> aan <b>${esc(t[1])}</b></li>`).join('')+'</ul>':'<p class=small>Niets te verrekenen.</p>';
+ document.querySelector('#list tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.o)}</td><td>${esc(r.w)}</td><td class=n>${eur(r.a)}</td><td>${r.f?`<a href="bonnetjes/${encodeURIComponent(r.f)}">foto</a>`:''}</td></tr>`).join(''):'<tr><td colspan=5 class=small>Nog geen uitgaven ingevoerd.</td></tr>';
+ if(bad.length)document.getElementById('err').textContent='Niet gelezen (regel '+bad.join(', ')+'): controleer de naam en het bedrag.';
+}).catch(e=>{document.getElementById('err').textContent='Uitgaven konden niet geladen worden: '+e.message});
+}</script><footer class=band><div class=wrap>
+ <p>Afstand en reistijd: routeplanner (OpenStreetMap), zonder file. Uitstappen in de buurt: Ardennes-Etape en Booking.com. Foto's en gegevens: Ardennes-Etape en Booking.com. Prijzen en beschikbaarheid kunnen intussen veranderd zijn: kijk ze na op de website voor je boekt.</p>
+</div></footer>
+</body></html>
