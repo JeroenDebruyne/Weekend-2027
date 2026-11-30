@@ -79,7 +79,10 @@ footer{color:var(--mute);font-size:14px}
  <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Betaald</th><th class=n>Deel</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
  <h3>Wie betaalt aan wie</h3>
  <div id=settle></div>
- <h3>Alle uitgaven</h3>
+ <h3>Nog niet betaald</h3>
+ <p class=small>Kosten die nog betaald of ontvangen moeten worden. Ze tellen pas mee in de saldo's zodra ze betaald zijn.</p>
+ <div class=scroll><table class=stack id=open><thead><tr><th>Wanneer</th><th>Omschrijving</th><th>Door</th><th>Verdeling</th><th class=n>Bedrag</th><th>Rekening</th></tr></thead><tbody></tbody></table></div>
+ <h3>Betaalde uitgaven</h3>
  <div class=scroll><table class=stack id=list><thead><tr><th>Datum</th><th>Omschrijving</th><th>Betaald door</th><th>Verdeling</th><th class=n>Bedrag</th><th>Rekening</th></tr></thead><tbody></tbody></table></div>
  <h3>Hoe verdelen we?</h3>
  <p class=small>Bij elke uitgave staat welke verdeling gebruikt wordt.</p>
@@ -88,6 +91,8 @@ footer{color:var(--mute);font-size:14px}
   <tr><td><b>Volwassenen</b></td><td>Jeroen, Kelly, Roos, Patrick, Kjell, Eveline en Tine</td><td>Gelijk verdeeld over de 7 volwassenen.</td></tr>
   <tr><td><b>Kinderen</b></td><td>Nora, Odiel en Lowie</td><td>Gelijk verdeeld over de 3 kinderen.</td></tr>
   <tr><td><b>Op naam</b></td><td>De personen die vernoemd worden</td><td>Gelijk verdeeld over die personen.</td></tr>
+  <tr><td><b>Huis</b></td><td>Iedereen</td><td>Zoals de verdeling op de pagina Ons huis: standaard, plus de meerprijs voor Roos en Patrick.</td></tr>
+  <tr><td><b>Terugbetaling</b></td><td>De persoon die het geld krijgt</td><td>Iemand betaalt zijn deel terug: "betaald door" is wie betaalt, de verdeling is de naam van wie het geld krijgt.</td></tr>
  </tbody></table>
  <p class=note>Wat Jeroen of Kelly betaalt of verschuldigd is, telt voor hun gezin (met Nora en Odiel). Hetzelfde voor Kjell en Eveline (met Lowie).</p>
  <h3>Hoe komt een uitgave hier?</h3>
@@ -101,8 +106,10 @@ const PART=[{k:'jk',n:'Jeroen, Kelly, Nora en Odiel',d:8/3},{k:'r',n:'Roos',d:1}
 const WHO={jeroen:'jk',kelly:'jk',roos:'r',patrick:'p',kjell:'ke',eveline:'ke',tine:'t'};
 const PERS={jeroen:['jk',1],kelly:['jk',1],nora:['jk',1/3],odiel:['jk',1/3],roos:['r',1],patrick:['p',1],kjell:['ke',1],eveline:['ke',1],lowie:['ke',1/3],tine:['t',1]};
 const ADULTS=['jeroen','kelly','roos','patrick','kjell','eveline','tine'], KIDS=['nora','odiel','lowie'];
+const HUIS={"jk": 0.31834274952919017, "r": 0.14186440677966103, "p": 0.14186440677966103, "ke": 0.27854990583804146, "t": 0.11937853107344633};
 function weights(v){
  v=(v||'').trim().toLowerCase(); let names, eq=true;
+ if(v==='huis') return {...HUIS};
  if(!v||v==='standaard'||v==='iedereen'){ names=Object.keys(PERS); eq=false; }
  else if(v==='volwassenen') names=ADULTS;
  else if(v==='kinderen') names=KIDS;
@@ -115,7 +122,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const eur=v=>(v<0?'− ':'')+'€'+Math.abs(v).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nameOf=k=>PART.find(p=>p.k===k).n;
 fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand niet gevonden');return r.text()}).then(txt=>{
- const rows=[],bad=[];
+ const rows=[],open=[],bad=[];
  txt.split(/\r?\n/).forEach((line,i)=>{
   if(!line.trim()||i===0&&/datum/i.test(line))return;
   const c=line.split(';').map(x=>x.trim());
@@ -123,19 +130,22 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
   const who=WHO[c[2].toLowerCase()]; const amt=parseFloat(c[3].replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
   if(!who||!isFinite(amt)){bad.push(i+1);return}
   const wt=weights(c[5]); if(!wt){bad.push(i+1);return}
-  rows.push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,''),v:(c[5]||'standaard'),wt});
+  const st=(c[6]||'betaald').toLowerCase(); if(st!=='betaald'&&st!=='open'){bad.push(i+1);return}
+  (st==='betaald'?rows:open).push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,''),v:(c[5]||'standaard'),wt});
  });
  const tot=rows.reduce((s,r)=>s+r.a,0);
  const paid={};PART.forEach(p=>paid[p.k]=0);rows.forEach(r=>paid[r.k]+=r.a);
  const sh={};PART.forEach(p=>sh[p.k]=0);rows.forEach(r=>{for(const k in r.wt) sh[k]+=r.a*r.wt[k]});
  const bal=PART.map(p=>({k:p.k,n:p.n,paid:paid[p.k],share:sh[p.k],b:paid[p.k]-sh[p.k]}));
- document.getElementById('kpi').innerHTML=`<div class=t><b>Totaal uitgaven</b><span>${eur(tot)}</span></div><div><b>Aantal uitgaven</b><span>${rows.length}</span></div><div><b>Openstaand</b><span>${eur(bal.filter(b=>b.b>0).reduce((s,b)=>s+b.b,0))}</span></div>`;
+ document.getElementById('kpi').innerHTML=`<div class=t><b>Betaalde uitgaven</b><span>${eur(tot)}</span></div><div><b>Aantal uitgaven</b><span>${rows.length}</span></div><div><b>Nog te verrekenen</b><span>${eur(bal.filter(b=>b.b>0).reduce((s,b)=>s+b.b,0))}</span></div><div><b>Nog niet betaald</b><span>${eur(open.reduce((s,r)=>s+r.a,0))}</span></div>`;
  document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n>${eur(b.paid)}</td><td class=n>${eur(b.share)}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(Math.round(b.b*100)/100)}</b></td></tr>`).join('');
  const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
  const tr=[];let i=0,j=0;while(i<deb.length&&j<cred.length){const x=Math.min(deb[i].v,cred[j].v);if(x>0.005)tr.push([deb[i].n,cred[j].n,x]);deb[i].v-=x;cred[j].v-=x;if(deb[i].v<0.005)i++;if(cred[j].v<0.005)j++;}
  document.getElementById('settle').innerHTML=tr.length?'<ul>'+tr.map(t=>`<li><b>${esc(t[0])}</b> betaalt <b>${eur(Math.round(t[2]*100)/100)}</b> aan <b>${esc(t[1])}</b></li>`).join('')+'</ul>':'<p class=small>Niets te verrekenen.</p>';
+ const orow=r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.o)}</td><td>${esc(r.w)}</td><td>${esc(r.v)}</td><td class=n>${eur(r.a)}</td><td>${r.f?`<a href="bonnetjes/${encodeURIComponent(r.f)}">foto</a>`:''}</td></tr>`;
+ document.querySelector('#open tbody').innerHTML=open.length?open.map(orow).join(''):'<tr><td colspan=6 class=small>Niets openstaand.</td></tr>';
  document.querySelector('#list tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.o)}</td><td>${esc(r.w)}</td><td>${esc(r.v)}</td><td class=n>${eur(r.a)}</td><td>${r.f?`<a href="bonnetjes/${encodeURIComponent(r.f)}">foto</a>`:''}</td></tr>`).join(''):'<tr><td colspan=6 class=small>Nog geen uitgaven ingevoerd.</td></tr>';
- if(bad.length)document.getElementById('err').textContent='Niet gelezen (regel '+bad.join(', ')+'): controleer de naam, het bedrag en de verdeling.';
+ if(bad.length)document.getElementById('err').textContent='Niet gelezen (regel '+bad.join(', ')+'): controleer de naam, het bedrag, de verdeling en de status.';
 }).catch(e=>{document.getElementById('err').textContent='Uitgaven konden niet geladen worden: '+e.message});
 }</script><footer class=band><div class=wrap>
  <p>Afstand en reistijd: routeplanner (OpenStreetMap), zonder file. Uitstappen in de buurt: Ardennes-Etape en Booking.com. Foto's en gegevens: Ardennes-Etape en Booking.com. Prijzen en beschikbaarheid kunnen intussen veranderd zijn: kijk ze na op de website voor je boekt.</p>
