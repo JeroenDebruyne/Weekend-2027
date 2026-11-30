@@ -74,6 +74,9 @@ footer{color:var(--mute);font-size:14px}
 <nav class=jump><a href="index.html">Ons huis</a><a href="vergelijking.html">Vergelijking</a><a href="uitgaven.html" aria-current=page>Uitgaven</a></nav>
 <section class="house band">
  <div class=facts id=kpi></div>
+ <h3>Totale kost per persoon</h3>
+ <p class=small>Alle kosten samen, betaald en nog niet betaald, volgens de afgesproken verdeling. Voor het huisje is dat de verdeling van de pagina Ons huis: Roos en Patrick betalen elk de helft van de meerprijs van €99,50 bovenop hun deel.</p>
+ <div class=costs><div><table class="cost stack" id=tot><thead><tr><th>Wie</th><th class=n>Kost</th></tr></thead><tbody></tbody></table></div></div>
  <h3>Saldo per persoon</h3>
  <p class=small>Positief: krijgt geld terug. Negatief: moet nog betalen.</p>
  <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Betaald</th><th class=n>Deel</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
@@ -136,8 +139,10 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
  const tot=rows.reduce((s,r)=>s+r.a,0);
  const paid={};PART.forEach(p=>paid[p.k]=0);rows.forEach(r=>paid[r.k]+=r.a);
  const sh={};PART.forEach(p=>sh[p.k]=0);rows.forEach(r=>{for(const k in r.wt) sh[k]+=r.a*r.wt[k]});
+ const all={};PART.forEach(p=>all[p.k]=0);rows.concat(open).forEach(r=>{for(const k in r.wt) all[k]+=r.a*r.wt[k]});
  const bal=PART.map(p=>({k:p.k,n:p.n,paid:paid[p.k],share:sh[p.k],b:paid[p.k]-sh[p.k]}));
  document.getElementById('kpi').innerHTML=`<div class=t><b>Betaalde uitgaven</b><span>${eur(tot)}</span></div><div><b>Aantal uitgaven</b><span>${rows.length}</span></div><div><b>Nog te verrekenen</b><span>${eur(bal.filter(b=>b.b>0).reduce((s,b)=>s+b.b,0))}</span></div><div><b>Nog niet betaald</b><span>${eur(open.reduce((s,r)=>s+r.a,0))}</span></div>`;
+ document.querySelector('#tot tbody').innerHTML=PART.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td class=n><b>${eur(Math.round(all[p.k]*100)/100)}</b></td></tr>`).join('')+`<tr class=tot><td>Totaal</td><td class=n>${eur(Object.values(all).reduce((a,b)=>a+b,0))}</td></tr>`;
  document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n>${eur(b.paid)}</td><td class=n>${eur(b.share)}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(Math.round(b.b*100)/100)}</b></td></tr>`).join('');
  const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
  const tr=[];let i=0,j=0;while(i<deb.length&&j<cred.length){const x=Math.min(deb[i].v,cred[j].v);if(x>0.005)tr.push([deb[i].n,cred[j].n,x]);deb[i].v-=x;cred[j].v-=x;if(deb[i].v<0.005)i++;if(cred[j].v<0.005)j++;}
