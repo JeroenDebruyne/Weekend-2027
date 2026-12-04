@@ -75,9 +75,10 @@ footer{color:var(--mute);font-size:14px}
 <nav class=jump><a href="index.html">Ons huis</a><a href="uitgaven.html" aria-current=page>Uitgaven</a><a href="vergelijking.html">Vergelijking</a></nav>
 <section class="house band">
  <h3>Totaal overzicht kosten</h3>
- <p class=small>Kost: jouw deel van alle kosten. Betaald: wat je zelf betaalde of nog zal betalen, min wat je al terugkreeg. Saldo: positief krijgt geld terug, negatief moet nog betalen.</p>
- <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Kost</th><th class=n>Betaald</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
+ <p class=small>Kost: jouw deel van alle kosten. Al betaald: wat je echt al betaald hebt, min wat je al terugkreeg. Nog te betalen: het verschil.</p>
+ <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Kost</th><th class=n>Al betaald</th><th class=n>Nog te betalen</th></tr></thead><tbody></tbody></table></div></div>
  <h3>Wie betaalt aan wie</h3>
+ <p class=small>Voor de kosten die al betaald zijn.</p>
  <div id=settle></div>
  <h3>Alle kosten</h3>
  <div class=scroll><table class=stack id=list><thead><tr><th>Datum</th><th>Omschrijving</th><th>Betaald door</th><th>Verdeling</th><th class=n>Bedrag</th><th>Status</th></tr></thead><tbody></tbody></table></div>
@@ -124,12 +125,17 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
   if(!who||!isFinite(amt)||!wt||(st!=='betaald'&&st!=='open')){bad.push(i+1);return}
   rows.push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,''),v:(c[5]||'standaard'),wt,st,aan});
  });
- const kost={},voor={};PART.forEach(p=>{kost[p.k]=0;voor[p.k]=0});
- rows.forEach(r=>{voor[r.k]+=r.a;if(r.aan){voor[r.aan]-=r.a;return}for(const k in r.wt)kost[k]+=r.a*r.wt[k]});
- const bal=PART.map(p=>({n:p.n,kost:r2(kost[p.k]),voor:r2(voor[p.k]),b:r2(r2(voor[p.k])-r2(kost[p.k]))}));
+ const kost={},kp={},voor={};PART.forEach(p=>{kost[p.k]=0;kp[p.k]=0;voor[p.k]=0});
+ rows.forEach(r=>{const paid=r.st==='betaald';
+  if(r.aan){ if(paid){voor[r.k]+=r.a;voor[r.aan]-=r.a} return }
+  if(paid) voor[r.k]+=r.a;
+  for(const k in r.wt){kost[k]+=r.a*r.wt[k]; if(paid) kp[k]+=r.a*r.wt[k]}});
+ const fair=o=>{const ks=Object.keys(o),c=ks.map(k=>Math.floor(o[k]*100+1e-6)),t=Math.round(ks.reduce((s,k)=>s+o[k],0)*100);let r=t-c.reduce((a,b)=>a+b,0);ks.map((k,i)=>[i,o[k]*100-c[i]]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(r>0){c[i]++;r--}});const out={};ks.forEach((k,i)=>out[k]=c[i]/100);return out};
+ const kf=fair(kost), kpf=fair(kp);
+ const bal=PART.map(p=>({n:p.n,kost:kf[p.k],voor:r2(voor[p.k]),rest:r2(kf[p.k]-r2(voor[p.k])),b:r2(r2(voor[p.k])-kpf[p.k])}));
  const tot=rows.filter(r=>!r.aan).reduce((s,r)=>s+r.a,0), op=rows.filter(r=>r.st==='open').reduce((s,r)=>s+r.a,0);
  
- document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n><b>${eur(r2(b.kost))}</b></td><td class=n>${eur(r2(b.voor))}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(r2(b.b))}</b></td></tr>`).join('')+`<tr class=tot><td>Totaal</td><td class=n>${eur(tot)}</td><td class=n>${eur(tot)}</td><td></td></tr>`;
+ document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n><b>${eur(b.kost)}</b></td><td class=n>${eur(b.voor)}</td><td class=n><b>${eur(b.rest)}</b></td></tr>`).join('')+`<tr class=tot><td>Totaal</td><td class=n>${eur(tot)}</td><td class=n>${eur(bal.reduce((s,b)=>s+b.voor,0))}</td><td class=n>${eur(bal.reduce((s,b)=>s+b.rest,0))}</td></tr>`;
  const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
  const tr=[];let i=0,j=0;while(i<deb.length&&j<cred.length){const x=j===cred.length-1?deb[i].v:Math.min(deb[i].v,cred[j].v);if(x>0.005)tr.push([deb[i].n,cred[j].n,x]);deb[i].v-=x;cred[j].v-=x;if(deb[i].v<0.005)i++;if(cred[j].v<0.005)j++;}
  document.getElementById('settle').innerHTML=tr.length?'<ul>'+tr.map(t=>`<li><b>${esc(t[0])}</b> betaalt <b>${eur(r2(t[2]))}</b> aan <b>${esc(t[1])}</b></li>`).join('')+'</ul>':'<p class=small>Niets te verrekenen.</p>';
