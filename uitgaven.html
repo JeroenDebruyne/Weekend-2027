@@ -75,7 +75,7 @@ footer{color:var(--mute);font-size:14px}
 <nav class=jump><a href="index.html">Ons huis</a><a href="uitgaven.html" aria-current=page>Uitgaven</a><a href="vergelijking.html">Vergelijking</a></nav>
 <section class="house band">
  <h3>Totaal overzicht kosten</h3>
- <p class=small>Kost: jouw deel van alle kosten. Betaald: wat je zelf betaalde of nog zal betalen. Saldo: positief krijgt geld terug, negatief moet nog betalen.</p>
+ <p class=small>Kost: jouw deel van alle kosten. Betaald: wat je zelf betaalde of nog zal betalen, min wat je al terugkreeg. Saldo: positief krijgt geld terug, negatief moet nog betalen.</p>
  <div class=costs><div><table class="cost stack" id=bal><thead><tr><th>Wie</th><th class=n>Kost</th><th class=n>Betaald</th><th class=n>Saldo</th></tr></thead><tbody></tbody></table></div></div>
  <h3>Wie betaalt aan wie</h3>
  <div id=settle></div>
@@ -118,14 +118,16 @@ fetch('uitgaven.csv?t='+Date.now()).then(r=>{if(!r.ok)throw new Error('Bestand n
   const c=line.split(';').map(x=>x.trim());
   if(c.length<4){bad.push(i+1);return}
   const who=WHO[c[2].toLowerCase()]; const amt=parseFloat(c[3].replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
-  const wt=weights(c[5]); const st=(c[6]||'betaald').toLowerCase();
+  const vv=(c[5]||'').trim(); const aan=/^aan\s+/i.test(vv)?WHO[vv.replace(/^aan\s+/i,'').toLowerCase()]:null;
+  const wt=aan?{}:weights(c[5]); const st=(c[6]||'betaald').toLowerCase();
+  if(/^aan\s+/i.test(vv)&&!aan){bad.push(i+1);return}
   if(!who||!isFinite(amt)||!wt||(st!=='betaald'&&st!=='open')){bad.push(i+1);return}
-  rows.push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,''),v:(c[5]||'standaard'),wt,st});
+  rows.push({d:c[0],o:c[1],w:c[2],k:who,a:amt,f:(c[4]||'').replace(/^.*\//,''),v:(c[5]||'standaard'),wt,st,aan});
  });
  const kost={},voor={};PART.forEach(p=>{kost[p.k]=0;voor[p.k]=0});
- rows.forEach(r=>{voor[r.k]+=r.a;for(const k in r.wt)kost[k]+=r.a*r.wt[k]});
- const bal=PART.map(p=>({n:p.n,kost:kost[p.k],voor:voor[p.k],b:voor[p.k]-kost[p.k]}));
- const tot=rows.reduce((s,r)=>s+r.a,0), op=rows.filter(r=>r.st==='open').reduce((s,r)=>s+r.a,0);
+ rows.forEach(r=>{voor[r.k]+=r.a;if(r.aan){voor[r.aan]-=r.a;return}for(const k in r.wt)kost[k]+=r.a*r.wt[k]});
+ const bal=PART.map(p=>({n:p.n,kost:r2(kost[p.k]),voor:r2(voor[p.k]),b:r2(r2(voor[p.k])-r2(kost[p.k]))}));
+ const tot=rows.filter(r=>!r.aan).reduce((s,r)=>s+r.a,0), op=rows.filter(r=>r.st==='open').reduce((s,r)=>s+r.a,0);
  
  document.querySelector('#bal tbody').innerHTML=bal.map(b=>`<tr><td><b>${esc(b.n)}</b></td><td class=n><b>${eur(r2(b.kost))}</b></td><td class=n>${eur(r2(b.voor))}</td><td class=n><b style="color:${b.b>0.005?'var(--green)':b.b<-0.005?'#b3261e':'inherit'}">${eur(r2(b.b))}</b></td></tr>`).join('')+`<tr class=tot><td>Totaal</td><td class=n>${eur(tot)}</td><td class=n>${eur(tot)}</td><td></td></tr>`;
  const deb=bal.filter(b=>b.b<-0.005).map(b=>({...b,v:-b.b})).sort((a,b)=>b.v-a.v), cred=bal.filter(b=>b.b>0.005).map(b=>({...b,v:b.b})).sort((a,b)=>b.v-a.v);
